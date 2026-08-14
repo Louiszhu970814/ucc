@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>派工異常診斷助手 ・ 鄭羽辰作品集</title>
+<meta name="description" content="鄭羽辰的Agentic AI應用作品集 — 一個真的會自主調查、使用工具的派工異常診斷助手。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EDF0EF;
+    --bg-card:#FFFFFF;
+    --ink:#131A22;
+    --muted:#5B6670;
+    --amber:#C8791F;
+    --amber-glow:#F0B252;
+    --teal:#0E6E68;
+    --dark:#0E141B;
+    --dark-ink:#EDEFEF;
+    --dark-muted:#8B97A0;
+    --line:rgba(19,26,34,0.13);
+    --line-dark:rgba(255,255,255,0.10);
+    --serif:'Noto Serif TC', serif;
+    --sans:'Noto Sans TC', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+    --maxw:960px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased; line-height:1.65;
+    word-break:keep-all; overflow-wrap:break-word;
+  }
+  ::selection{ background:var(--amber-glow); color:var(--dark); }
+  :focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding-left:clamp(1.25rem,4vw,2rem); padding-right:clamp(1.25rem,4vw,2rem); }
+
+  .eyebrow{
+    font-family:var(--mono); font-size:0.76rem; letter-spacing:0.14em; text-transform:uppercase;
+    font-weight:600; color:var(--amber); display:inline-flex; align-items:center; gap:0.5em; margin:0 0 0.8rem;
+  }
+
+  .nav{ position:sticky; top:0; z-index:40; background:rgba(237,240,239,0.88); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  .nav .wrap{ display:flex; align-items:center; justify-content:space-between; padding-top:0.85rem; padding-bottom:0.85rem; }
+  .nav-name{ font-family:var(--serif); font-weight:700; font-size:1rem; }
+  .nav-tag{ font-family:var(--mono); font-size:0.72rem; color:var(--muted); letter-spacing:0.05em; }
+
+  .hero{ padding-top:clamp(2.4rem,6vw,3.6rem); padding-bottom:clamp(1.8rem,4vw,2.4rem); }
+  .hero-title{
+    font-family:var(--serif); font-weight:700; font-size:clamp(1.7rem,3.2vw,2.5rem);
+    line-height:1.25; letter-spacing:0.01em; margin:0 0 0.9rem;
+  }
+  .hero-title em{ font-style:normal; color:var(--amber); }
+  .hero-sub{ font-size:0.98rem; color:var(--muted); max-width:38em; margin:0 0 0; }
+
+  .architecture{ padding:1.6rem 0 0.4rem; }
+  .arch-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-top:1rem; }
+  .arch-card{ background:var(--bg-card); padding:1.1rem 1.15rem; }
+  .arch-name{ font-family:var(--mono); font-weight:700; font-size:0.82rem; color:var(--teal); margin:0 0 0.4rem; }
+  .arch-desc{ font-size:0.8rem; color:var(--muted); line-height:1.55; }
+
+  .demo{ padding:2rem 0 3.5rem; }
+  .demo-panel{
+    background:var(--bg-card); border:1px solid var(--line); border-radius:10px;
+    padding:1.5rem clamp(1.1rem,3vw,1.8rem); box-shadow:0 18px 40px -28px rgba(19,26,34,0.35);
+  }
+  .demo-label{ font-family:var(--mono); font-size:0.78rem; font-weight:700; color:var(--ink); margin:0 0 0.7rem; }
+  .examples{ display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem; }
+  .ex-btn{
+    font-family:var(--sans); font-size:0.8rem; color:var(--ink); background:var(--bg);
+    border:1px solid var(--line); border-radius:999px; padding:0.5rem 0.9rem; cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .ex-btn:hover{ background:var(--amber-glow); border-color:var(--amber); }
+  .input-row{ display:flex; gap:0.6rem; flex-wrap:wrap; }
+  textarea{
+    flex:1 1 320px; min-width:0; font-family:var(--sans); font-size:0.92rem; color:var(--ink);
+    background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:0.75rem 0.9rem;
+    resize:vertical; min-height:52px; line-height:1.5;
+  }
+  textarea:focus-visible{ outline:2px solid var(--amber); outline-offset:1px; }
+  .run-btn{
+    font-family:var(--mono); font-weight:700; font-size:0.85rem; color:var(--bg);
+    background:var(--ink); border:none; border-radius:8px; padding:0 1.3rem;
+    cursor:pointer; transition:background .15s ease, transform .15s ease; flex:none;
+  }
+  .run-btn:hover:not(:disabled){ background:var(--amber); color:var(--dark); transform:translateY(-1px); }
+  .run-btn:disabled{ opacity:0.5; cursor:default; }
+
+  .trace{ margin-top:1.4rem; display:flex; flex-direction:column; gap:0.6rem; }
+  .trace-empty{ font-size:0.85rem; color:var(--muted); font-family:var(--mono); padding:0.4rem 0; }
+  .step{
+    border:1px solid var(--line); border-radius:8px; padding:0.85rem 1rem; font-size:0.85rem;
+    animation:fadeIn .35s ease;
+  }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(4px);} to{ opacity:1; transform:none; } }
+  .step-user{ background:var(--bg); }
+  .step-user .step-label{ color:var(--muted); }
+  .step-call{ background:#FBF3E7; border-color:#EBD3A9; }
+  .step-call .step-label{ color:var(--amber); }
+  .step-result{ background:#EEF5F4; border-color:#CFE3E0; }
+  .step-result .step-label{ color:var(--teal); }
+  .step-final{ background:var(--dark); border-color:var(--dark); color:var(--dark-ink); }
+  .step-final .step-label{ color:var(--amber-glow); }
+  .step-error{ background:#FBEAEA; border-color:#EAC5C5; color:#8A2F2F; }
+  .step-label{
+    font-family:var(--mono); font-weight:700; font-size:0.72rem; letter-spacing:0.04em;
+    text-transform:uppercase; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.5em;
+  }
+  .step-body{ white-space:pre-wrap; line-height:1.6; }
+  .step-body code{ font-family:var(--mono); background:rgba(0,0,0,0.06); padding:0.1em 0.35em; border-radius:4px; font-size:0.9em; }
+  .step-final .step-body code{ background:rgba(255,255,255,0.12); }
+  .dot-pulse{ display:inline-block; width:6px; height:6px; border-radius:50%; background:currentColor; animation:pulse 1s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:0.3; } 50%{ opacity:1; } }
+
+  .note{ margin-top:1.2rem; font-size:0.76rem; color:var(--muted); font-family:var(--mono); line-height:1.6; }
+
+  .footer{ background:var(--dark); color:var(--dark-ink); }
+  .footer .wrap{ padding-top:2rem; padding-bottom:2rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; align-items:center; }
+  .footer-title{ font-family:var(--serif); font-weight:700; font-size:1.1rem; margin:0 0 0.3rem; }
+  .footer-sub{ color:var(--dark-muted); font-size:0.82rem; }
+  .footer-contact{ font-family:var(--mono); font-size:0.8rem; }
+  .footer-contact a{ color:var(--amber-glow); text-decoration:none; }
+
+  @media (max-width:720px){
+    .arch-grid{ grid-template-columns:1fr; }
+    .input-row{ flex-direction:column; }
+    .run-btn{ padding:0.7rem 1.3rem; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{ animation-duration:0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="nav-name">鄭羽辰 ・ 作品集</div>
+    <div class="nav-tag">// AGENTIC AI DEMO</div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">// live agentic ai demo</p>
+    <h1 class="hero-title">這不是聊天機器人，<br>是會自己去<em>查證據</em>的助手。</h1>
+    <p class="hero-sub">輸入一個派工系統的異常症狀，下面這個助手會自主決定要查系統狀態、翻已知案例庫、還是查邏輯規則——每一步都會在畫面上即時顯示，你可以看到它「怎麼想」，不只是「想什麼」。這個demo背後真的是Claude的Tool Use API，不是預先寫好的劇本。</p>
+  </div>
+</header>
+
+<section class="architecture">
+  <div class="wrap">
+    <p class="eyebrow">// 這個agent能用的工具</p>
+    <div class="arch-grid">
+      <div class="arch-card">
+        <p class="arch-name">check_system_status</p>
+        <p class="arch-desc">查LDS／SBB／APM／DB目前的運作狀態</p>
+      </div>
+      <div class="arch-card">
+        <p class="arch-name">search_known_issues</p>
+        <p class="arch-desc">在已知問題案例庫裡搜尋相符的歷史案例與解法</p>
+      </div>
+      <div class="arch-card">
+        <p class="arch-name">check_dispatch_logic</p>
+        <p class="arch-desc">查特定派工邏輯（LDS/RTD、CW EP、multi-lot-in-FOUP）的規則說明</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo">
+  <div class="wrap">
+    <div class="demo-panel">
+      <p class="demo-label">試試看：描述一個派工異常症狀</p>
+      <div class="examples" id="examples"></div>
+      <div class="input-row">
+        <textarea id="symptomInput" placeholder="例如：F20 METRO區有幾個Job卡住不派工，但機台看起來是空的..."></textarea>
+        <button class="run-btn" id="runBtn">開始診斷 →</button>
+      </div>
+      <div class="trace" id="trace">
+        <p class="trace-empty">// 輸入症狀後按「開始診斷」，這裡會即時顯示agent的調查過程</p>
+      </div>
+      <p class="note">此demo即時呼叫Claude API並讓它自主決定工具呼叫順序；三個工具的回傳內容為模擬的知識庫資料，但調查邏輯與呼叫時機完全由模型自己判斷。若在非Claude環境開啟（例如純靜態網站），API呼叫可能無法運作。</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div>
+      <p class="footer-title">鄭羽辰</p>
+      <p class="footer-sub">IT系統整合 × 跨部門橋樑</p>
+    </div>
+    <div class="footer-contact">
+      <a href="mailto:rita210168bb@gmail.com">rita210168bb@gmail.com</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ---------- knowledge base (grounded in real resume content) ----------
+  function checkSystemStatus(system){
+    var s = (system || "").toUpperCase();
+    if(s.indexOf("LDS") !== -1) return "LDS系統：運作中。涵蓋F12A／RDPC／F20 METRO＋MEAS。最近一次客製化邏輯整合：300公版相容性更新。";
+    if(s.indexOf("SBB") !== -1) return "SBB系統：運作中。涵蓋F12A全廠資料整合，共31支程式，整合SIVIEW／ECNS／MES資料來源。已建置4顆資料庫的逃生門機制。";
+    if(s.indexOf("APM") !== -1) return "APM：定期維護中的IT系統。過去曾造成SIVIEW資料短暫中斷，現有資料回補機制因應，維護期間派工系統資料需求不受影響。";
+    if(s.indexOf("DB") !== -1 || s.indexOf("資料庫") !== -1) return "資料庫：4顆資料庫皆已完成驗證與升級，並建有逃生門機制以分散系統負荷。";
+    return "查無此系統代號。可查詢的系統包含：LDS、SBB、APM、DB。";
+  }
+
+  function searchKnownIssues(keyword){
+    var k = (keyword || "").toLowerCase();
+    if(/siview|資料中斷|斷線|apm|斷水/.test(k))
+      return "【案例】SIVIEW資料中斷：APM維護期間曾發生SIVIEW資料流中斷，導致LDS/SBB無法取得即時資料。解法：啟用資料斷水替代方案（逃生門機制），自動切換備援資料來源，確保派工系統資料需求不中斷。";
+    if(/sponsor|移交|接手|空窗/.test(k))
+      return "【案例】Sponsor移交空窗：新舊sponsor交接期間系統知識容易斷層，導致派工邏輯認知落差。解法：建立SBB/LDS系統知識課程與教材，並透過訪談盤點各區客製化邏輯，降低交接風險。";
+    if(/300公版|相容|客製化|老廠/.test(k))
+      return "【案例】300公版相容性落差：老廠客製化派工邏輯與300公版系統存在相容性落差，可能導致派工判斷異常。解法：逐一盤點客製化規則並整合至300公版架構，以老廠實際案例驗證相容性。";
+    if(/multi.?lot|foup|多批|批次/.test(k))
+      return "【案例】同FOUP多批次量測誤判：系統未考慮multi-lot-in-one-FOUP情境，導致量測process time預估誤差。解法：導入multi-lot-in-FOUP情境判斷邏輯，量測精準度可提升約60%。";
+    if(/手動插單|插單|人工介入/.test(k))
+      return "【案例】手動插單偏高：老廠人員習慣以手動插單介入派工，降低系統自動化效益。解法：訪談分析插單因素，針對主要原因設計系統改善方案，可提升自動派工精準度約20.6%。";
+    if(/控片|順序|演算法|cw/.test(k))
+      return "【案例】控片(CW)順序需求量偏高：控片順序計算未考慮特定情境。解法：導入新制控片順序演算法，可降低約30%控片需求量。";
+    return "查無完全匹配的已知案例。建議：(1)檢查相關系統狀態 (2)確認是否為新型態異常 (3)交由ISDD工程師人工排查，並視情況建立新知識庫案例。";
+  }
+
+  function checkDispatchLogic(logic){
+    var l = (logic || "").toLowerCase();
+    if(/lds|rtd/.test(l))
+      return "LDS／RTD派工邏輯：依機台狀況與批次規則自動決定派工優先順序。此邏輯曾被優化，將自動派工精準率從73.2%提升至93.8%。";
+    if(/cw|控片/.test(l))
+      return "CW EP系統：與使用者共同開發，用於解決量測區域大宗需求來源，並搭配新制控片順序演算法降低約30%需求量。";
+    if(/multi.?lot|foup/.test(l))
+      return "Multi-lot-in-FOUP判斷邏輯：考慮同一FOUP內存在多批次(multi-lot)的情境，避免量測process time預估誤判，可提升量測精準度約60%。";
+    return "查無此邏輯代號。可查詢：LDS/RTD、CW EP、multi-lot-in-FOUP。";
+  }
+
+  function executeLocalTool(name, input){
+    if(name === "check_system_status") return checkSystemStatus(input.system);
+    if(name === "search_known_issues") return searchKnownIssues(input.keyword);
+    if(name === "check_dispatch_logic") return checkDispatchLogic(input.logic);
+    return "未知工具。";
+  }
+
+  var TOOLS = [
+    {
+      name: "check_system_status",
+      description: "查詢指定系統（LDS、SBB、APM、DB）目前的運作狀態",
+      input_schema: {
+        type: "object",
+        properties: { system: { type: "string", description: "系統代號，例如 LDS、SBB、APM、DB" } },
+        required: ["system"]
+      }
+    },
+    {
+      name: "search_known_issues",
+      description: "搜尋已知問題案例庫，尋找與症狀描述相符的歷史案例與解法",
+      input_schema: {
+        type: "object",
+        properties: { keyword: { type: "string", description: "症狀關鍵字，例如 資料中斷、sponsor移交、手動插單" } },
+        required: ["keyword"]
+      }
+    },
+    {
+      name: "check_dispatch_logic",
+      description: "查詢特定派工邏輯或系統的運作規則說明",
+      input_schema: {
+        type: "object",
+        properties: { logic: { type: "string", description: "邏輯代號，例如 LDS/RTD、CW EP、multi-lot-in-FOUP" } },
+        required: ["logic"]
+      }
+    }
+  ];
+
+  var SYSTEM_PROMPT = "你是鄭羽辰為半導體廠ISDD（智慧排程發展部）打造的「派工異常診斷助手」。你的任務是根據使用者回報的派工系統異常症狀，主動使用提供的工具進行調查，找出可能的根本原因，而不是憑空猜測。你有三個工具可以使用：check_system_status（查詢系統目前狀態）、search_known_issues（搜尋已知問題案例庫）、check_dispatch_logic（查詢派工邏輯規則說明）。請在給出最終診斷前，至少使用1-2個工具進行調查，並根據調查結果推理。最終回覆請用結構化的方式呈現，包含：可能根因、信心程度（高/中/低）、建議下一步、建議負責窗口。全程使用繁體中文回覆，語氣專業但易懂，避免過長。";
+
+  // ---------- example symptoms ----------
+  var EXAMPLES = [
+    "F20 METRO區有幾個Job卡住不派工，但機台看起來是空的",
+    "SBB畫面一直轉圈，資料好像斷線了",
+    "新來的sponsor不熟系統邏輯，一直手動插單",
+    "同一個FOUP裡有兩批不同的lot，量測時間預估一直不準"
+  ];
+  var exWrap = document.getElementById("examples");
+  EXAMPLES.forEach(function(ex){
+    var b = document.createElement("button");
+    b.className = "ex-btn";
+    b.textContent = ex;
+    b.addEventListener("click", function(){
+      document.getElementById("symptomInput").value = ex;
+    });
+    exWrap.appendChild(b);
+  });
+
+  // ---------- trace rendering ----------
+  var traceEl = document.getElementById("trace");
+  function clearTrace(){ traceEl.innerHTML = ""; }
+  function addStep(cls, label, bodyHtml){
+    var div = document.createElement("div");
+    div.className = "step " + cls;
+    div.innerHTML = '<div class="step-label">' + label + '</div><div class="step-body">' + bodyHtml + '</div>';
+    traceEl.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return div;
+  }
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  // ---------- agent loop ----------
+  async function callClaude(messages){
+    var res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        tools: TOOLS,
+        messages: messages
+      })
+    });
+    if(!res.ok){
+      throw new Error("API請求失敗（狀態碼 " + res.status + "）");
+    }
+    return await res.json();
+  }
+
+  async function runAgent(symptom){
+    addStep("step-user", "使用者回報症狀", esc(symptom));
+
+    var messages = [{ role: "user", content: symptom }];
+    var loopCount = 0;
+    var maxLoops = 5;
+
+    while(loopCount < maxLoops){
+      loopCount++;
+      var thinkingStep = addStep("step-call", '調查中 <span class="dot-pulse"></span>', "Claude正在決定下一步...");
+
+      var data;
+      try{
+        data = await callClaude(messages);
+      } catch(err){
+        thinkingStep.remove();
+        addStep("step-error", "連線錯誤", "無法呼叫Claude API：" + esc(err.message) + "\n\n這個demo需要在Claude.ai的artifact環境中執行才能呼叫API。若你是在純靜態網站（例如Netlify）開啟這個檔案，屬於預期中的限制。");
+        return;
+      }
+      thinkingStep.remove();
+
+      if(data.error){
+        addStep("step-error", "API錯誤", esc(data.error.message || JSON.stringify(data.error)));
+        return;
+      }
+
+      var content = data.content || [];
+      var toolUses = content.filter(function(b){ return b.type === "tool_use"; });
+      var textBlocks = content.filter(function(b){ return b.type === "text"; });
+
+      if(toolUses.length === 0){
+        var finalText = textBlocks.map(function(t){ return t.text; }).join("\n");
+        addStep("step-final", "🎯 最終診斷", esc(finalText));
+        return;
+      }
+
+      messages.push({ role: "assistant", content: content });
+
+      var toolResults = [];
+      for(var i = 0; i < toolUses.length; i++){
+        var tu = toolUses[i];
+        var inputStr = JSON.stringify(tu.input);
+        addStep("step-call", "🔧 呼叫工具", '<code>' + esc(tu.name) + '(' + esc(inputStr) + ')</code>');
+        var result = executeLocalTool(tu.name, tu.input);
+        addStep("step-result", "📋 工具回傳", esc(result));
+        toolResults.push({ type: "tool_result", tool_use_id: tu.id, content: result });
+      }
+      messages.push({ role: "user", content: toolResults });
+    }
+
+    addStep("step-error", "已達最大調查步驟", "建議交由工程師人工排查。");
+  }
+
+  // ---------- wire up button ----------
+  var runBtn = document.getElementById("runBtn");
+  var input = document.getElementById("symptomInput");
+  runBtn.addEventListener("click", function(){
+    var symptom = input.value.trim();
+    if(!symptom) return;
+    clearTrace();
+    runBtn.disabled = true;
+    runAgent(symptom).finally(function(){
+      runBtn.disabled = false;
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
